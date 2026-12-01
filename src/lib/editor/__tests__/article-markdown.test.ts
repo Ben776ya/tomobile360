@@ -77,6 +77,47 @@ describe('editor Markdown — legacy content', () => {
   })
 })
 
+describe('editor Markdown — image width and text highlight', () => {
+  it('round-trips an image width', () => {
+    const md = `![Alt](${IMG}/a.webp "width:320|float:left|caption:Légende")`
+    expect(roundTrip(md)).toBe(md)
+    const json = markdownToArticleJson(manager, `![Alt](${IMG}/a.webp)`)
+    const image = json.content!.find((n) => n.type === 'image')!
+    expect(image.attrs?.width ?? null).toBeNull()
+    image.attrs = { ...image.attrs, width: 260 }
+    expect(articleJsonToMarkdown(manager, json)).toBe(`![Alt](${IMG}/a.webp "width:260")`)
+    image.attrs = { ...image.attrs, width: null }
+    expect(articleJsonToMarkdown(manager, json)).toBe(`![Alt](${IMG}/a.webp)`)
+  })
+
+  it('round-trips a coloured highlight with nested formatting', () => {
+    const md = 'Avant <mark data-color="#fef08a">texte **gras** et [lien](/neuf)</mark> après <mark>simple</mark>.'
+    expect(roundTrip(md)).toBe(md)
+    const p = markdownToArticleJson(manager, md).content![0]
+    const marked = (p.content ?? []).filter((n) => n.marks?.some((m) => m.type === 'highlight'))
+    expect(marked.map((n) => n.text).join('')).toBe('texte gras et liensimple')
+    expect(marked[0].marks!.find((m) => m.type === 'highlight')!.attrs).toEqual({ color: '#fef08a' })
+  })
+
+  it('writes a highlight set in the editor as a mark tag with its colour', () => {
+    const doc = {
+      type: 'doc',
+      content: [{ type: 'paragraph', content: [
+        { type: 'text', text: 'Prix ' },
+        { type: 'text', text: '459 000 DH', marks: [{ type: 'highlight', attrs: { color: '#bbf7d0' } }] },
+      ] }],
+    }
+    expect(articleJsonToMarkdown(manager, doc)).toBe('Prix <mark data-color="#bbf7d0">459 000 DH</mark>')
+  })
+
+  it('leaves text that merely looks like a highlight untouched', () => {
+    for (const md of ['Égalité a == b et c == d reste.', 'Un ==faux surlignage== reste du texte.']) {
+      expect(roundTrip(md)).toBe(md)
+      expect(JSON.stringify(markdownToArticleJson(manager, md))).not.toContain('highlight')
+    }
+  })
+})
+
 const GALLERY_MD = serializeGallery({
   layout: 'grid',
   caption: 'Salon [Auto Expo] *2026*',

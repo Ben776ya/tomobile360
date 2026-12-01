@@ -8,15 +8,18 @@
 import { Node, mergeAttributes, type AnyExtension, type JSONContent } from '@tiptap/core'
 import StarterKit from '@tiptap/starter-kit'
 import Image from '@tiptap/extension-image'
+import Highlight from '@tiptap/extension-highlight'
 import { TableKit } from '@tiptap/extension-table'
 import { MarkdownManager } from '@tiptap/markdown'
 import {
   buildImageTitle,
+  normalizeImageWidth,
   parseImageMeta,
   sanitizeAlt,
   sanitizeMarkdownUrl,
   type ImageMeta,
 } from '@/lib/blog/image-meta'
+import { DEFAULT_HIGHLIGHT_COLOR, highlightTextColor, normalizeHighlightColor } from '@/lib/blog/highlight'
 import {
   normalizeGalleryLayout,
   parseEmbedBlock,
@@ -38,7 +41,7 @@ declare module '@tiptap/core' {
 }
 
 function sameMeta(a: ImageMeta, b: ImageMeta): boolean {
-  return a.size === b.size && a.float === b.float && a.caption === b.caption
+  return a.size === b.size && a.float === b.float && a.caption === b.caption && (a.width ?? null) === (b.width ?? null)
 }
 
 /**
@@ -66,6 +69,15 @@ export const ArticleImage = Image.extend({
         renderHTML: (attrs: Record<string, unknown>) =>
           attrs.caption ? { 'data-caption': attrs.caption } : {},
       },
+      // Pixel width set by resizing; null = the `size` preset applies.
+      width: {
+        default: null,
+        parseHTML: (el: HTMLElement) => normalizeImageWidth(el.getAttribute('data-width')),
+        renderHTML: (attrs: Record<string, unknown>) => {
+          const width = normalizeImageWidth(attrs.width)
+          return width != null ? { 'data-width': String(width) } : {}
+        },
+      },
     }
   },
 
@@ -81,10 +93,12 @@ export const ArticleImage = Image.extend({
 
   renderMarkdown: (node) => {
     const attrs = (node.attrs ?? {}) as Record<string, string | null | undefined>
+    const width = normalizeImageWidth((node.attrs ?? {}).width)
     const meta: ImageMeta = {
       size: (attrs.size as ImageMeta['size']) || 'full',
       float: (attrs.float as ImageMeta['float']) || 'none',
       caption: attrs.caption || '',
+      ...(width != null ? { width } : {}),
     }
     const src = attrs.src || ''
     if (!src) return ''
@@ -99,6 +113,81 @@ export const ArticleImage = Image.extend({
     return title ? `![${alt}](${url} "${title}")` : `![${alt}](${url})`
   },
 }).configure({ inline: false, allowBase64: false })
+
+/** A `<mark …>` tag, then everything up to the first `</mark>`. */
+const MARK_HTML = /^<mark\b([^>]*)>([\s\S]*?)<\/mark>/
+/** The only attribute forms the editor writes (and reads back): none, or one colour. */
+const MARK_ATTRS = /^ data-color="(#[0-9a-fA-F]{6})"$/
+
+/**
+ * Coloured text highlight, stored as inline HTML the public renderer allows:
+ * `<mark data-color="#fef08a">texte</mark>`. The stock extension writes
+ * `==texte==`, which the site renderer does not support and which loses the
+ * colour, so the Markdown side is replaced. Its own tokenizer reads the tag
+ * without a DOM, so the server-side compat check parses it exactly as the
+ * browser editor does. The `==` input and paste rules are dropped: typing
+ * `==` in an article must stay plain text.
+ */
+export const ArticleHighlight = Highlight.extend({
+  addAttributes() {
+    return {
+      color: {
+        default: null,
+        parseHTML: (el: HTMLElement) =>
+          normalizeHighlightColor(el.getAttribute('data-color')) ?? normalizeHighlightColor(el.style.backgroundColor),
+        renderHTML: (attrs: Record<string, unknown>) => {
+          const color = normalizeHighlightColor(attrs.color)
+          if (!color) return {}
+          return { 'data-color': color, style: `background-color: ${color}; color: ${highlightTextColor(color)}` }
+        },
+      },
+    }
+  },
+
+  addInputRules() {
+    return []
+  },
+
+  addPasteRules() {
+    return []
+  },
+
+  addKeyboardShortcuts() {
+    return {
+      'Mod-Shift-h': () => this.editor.commands.toggleHighlight({ color: DEFAULT_HIGHLIGHT_COLOR }),
+    }
+  },
+
+  markdownTokenName: 'articleHighlight',
+  markdownTokenizer: {
+    name: 'articleHighlight',
+    level: 'inline',
+    start: (src: string) => src.indexOf('<mark'),
+    tokenize: (src, _tokens, lexer) => {
+      const match = MARK_HTML.exec(src)
+      if (!match) return undefined
+      // Any other attribute form is left to the generic HTML handling, untouched.
+      const attrs = match[1] === '' ? null : MARK_ATTRS.exec(match[1])
+      if (match[1] !== '' && !attrs) return undefined
+      return {
+        type: 'articleHighlight',
+        raw: match[0],
+        color: attrs ? attrs[1].toLowerCase() : null,
+        text: match[2],
+        tokens: lexer.inlineTokens(match[2]),
+      }
+    },
+  },
+  parseMarkdown: (token, helpers) =>
+    helpers.applyMark('highlight', helpers.parseInline(token.tokens || []), {
+      color: normalizeHighlightColor(token.color),
+    }),
+  renderMarkdown: (node, helpers) => {
+    const color = normalizeHighlightColor((node.attrs as { color?: unknown } | undefined)?.color)
+    const inner = helpers.renderChildren(node)
+    return color ? `<mark data-color="${color}">${inner}</mark>` : `<mark>${inner}</mark>`
+  },
+}).configure({ multicolor: true })
 
 /** Uploads files and returns their public URLs (wired by the admin editor). */
 export type GalleryUploadFn = (
@@ -280,6 +369,7 @@ export function articleSchemaExtensions(
     nodes.image ?? ArticleImage,
     nodes.gallery ?? ArticleGallery,
     nodes.embed ?? ArticleEmbed,
+    ArticleHighlight,
     TableKit.configure({ table: { resizable: false } }),
   ]
 }

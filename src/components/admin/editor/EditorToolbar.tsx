@@ -27,6 +27,8 @@ import {
   Unlink,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { normalizeHighlightColor } from '@/lib/blog/highlight'
+import { HighlightPicker } from './HighlightPicker'
 import type { UploadProgress } from './upload'
 
 export type EditorMode = 'visual' | 'markdown' | 'preview'
@@ -35,6 +37,8 @@ export interface ToolbarState {
   bold: boolean
   italic: boolean
   strike: boolean
+  highlight: boolean
+  highlightColor: string | null
   bulletList: boolean
   orderedList: boolean
   blockquote: boolean
@@ -59,6 +63,8 @@ export function readToolbarState(editor: Editor): ToolbarState {
     bold: editor.isActive('bold'),
     italic: editor.isActive('italic'),
     strike: editor.isActive('strike'),
+    highlight: editor.isActive('highlight'),
+    highlightColor: normalizeHighlightColor(editor.getAttributes('highlight').color),
     bulletList: editor.isActive('bulletList'),
     orderedList: editor.isActive('orderedList'),
     blockquote: editor.isActive('blockquote'),
@@ -182,6 +188,7 @@ export function EditorToolbar({
           <ToolButton label="Barré" onClick={() => chain().toggleStrike().run()} active={state.strike}>
             <Strikethrough className="h-4 w-4" />
           </ToolButton>
+          <HighlightPicker editor={editor} active={state.highlight} activeColor={state.highlightColor} />
           <ToolButton label={state.link ? 'Modifier le lien' : 'Insérer un lien'} shortcut="Ctrl+K" onClick={onLink} active={state.link}>
             <Link className="h-4 w-4" />
           </ToolButton>
