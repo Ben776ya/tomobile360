@@ -244,6 +244,20 @@ describe('ArticleEditor', () => {
     expect((container.querySelector('[data-type="image"]') as HTMLElement).style.maxWidth).toBe('280px')
   })
 
+  it('a click on a resize handle without a real drag changes nothing', async () => {
+    const spy = vi.fn()
+    const { container } = render(<Harness initial={`![A](${IMG}/a.webp)`} onChangeSpy={spy} />)
+    const root = await editorRoot(container)
+    setColumnWidth(root, 680)
+    const handle = await waitFor(() => container.querySelector('[data-resize-handle="right"]') as HTMLElement)
+    fireEvent.pointerDown(handle, { clientX: 600, button: 0, pointerId: 1 })
+    fireEvent.pointerMove(handle, { clientX: 597, pointerId: 1 }) // 3 px of jitter (6 px on a centred image)
+    fireEvent.pointerUp(handle, { clientX: 597, pointerId: 1 })
+    await new Promise((r) => setTimeout(r, 50))
+    expect(spy).not.toHaveBeenCalled()
+    expect(markdown()).toBe(`![A](${IMG}/a.webp)`)
+  })
+
   it('resizes an image from the keyboard', async () => {
     const { container } = render(<Harness initial={`![A](${IMG}/a.webp "width:400|float:right")`} />)
     const root = await editorRoot(container)

@@ -107,7 +107,8 @@ export function ImageNodeView({ node, updateAttributes, deleteNode, editor, getP
     e.currentTarget.releasePointerCapture?.(e.pointerId)
     const final = draft ?? d.startWidth
     setDraft(null)
-    if (keep && final !== d.startWidth) commit(final)
+    // A click with a little jitter is not a resize.
+    if (keep && Math.abs(final - d.startWidth) >= IMAGE_RESIZE_STEP) commit(final)
   }
 
   const onHandleKey = (e: KeyboardEvent<HTMLDivElement>) => {
