@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { useState } from 'react'
 import { render, screen, fireEvent, waitFor, within, act } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import type { Editor } from '@tiptap/core'
 import { ArticleEditor } from '../ArticleEditor'
 import type { UploadImages } from '../upload'
 
@@ -42,6 +43,18 @@ function file(name: string, type = 'image/webp') {
 async function editorRoot(container: HTMLElement) {
   await waitFor(() => expect(container.querySelector('.tm-editor-content')).not.toBeNull())
   return container.querySelector('.tm-editor-content') as HTMLElement
+}
+
+/** TipTap attaches its editor to the ProseMirror root element. */
+function editorOf(root: HTMLElement): Editor {
+  return (root as HTMLElement & { editor: Editor }).editor
+}
+
+const markdown = () => screen.getByTestId('markdown').textContent
+
+/** happy-dom has no layout: give the text column a width for the resize maths. */
+function setColumnWidth(root: HTMLElement, px: number) {
+  Object.defineProperty(root, 'clientWidth', { configurable: true, value: px })
 }
 
 describe('ArticleEditor', () => {
@@ -167,6 +180,121 @@ describe('ArticleEditor', () => {
     await waitFor(() => expect(root.textContent).toContain('Texte importé depuis un fichier .md'))
     expect(root.querySelector('h1')?.textContent).toBe('Importé')
     expect(spy).not.toHaveBeenCalled()
+  })
+
+  it('highlights the selection in a palette colour', async () => {
+    const user = userEvent.setup()
+    const { container } = render(<Harness initial="Bonjour le monde" />)
+    const root = await editorRoot(container)
+    act(() => {
+      editorOf(root).commands.setTextSelection({ from: 9, to: 17 }) // "le monde"
+    })
+    await user.click(screen.getByRole('button', { name: 'Surligner' }))
+    const panel = await screen.findByRole('dialog', { name: 'Couleur de surlignage' })
+    await user.click(within(panel).getByRole('button', { name: 'Surligner en vert' }))
+    await waitFor(() => expect(markdown()).toBe('Bonjour <mark data-color="#bbf7d0">le monde</mark>'))
+    expect(screen.queryByRole('dialog', { name: 'Couleur de surlignage' })).toBeNull()
+    const mark = root.querySelector('mark') as HTMLElement
+    expect(mark.textContent).toBe('le monde')
+    expect(mark.getAttribute('data-color')).toBe('#bbf7d0')
+    // The toolbar reflects the highlighted selection.
+    expect(screen.getByRole('button', { name: 'Surligner' })).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('highlights in a custom colour', async () => {
+    const user = userEvent.setup()
+    const { container } = render(<Harness initial="Prix en baisse" />)
+    const root = await editorRoot(container)
+    act(() => {
+      editorOf(root).commands.setTextSelection({ from: 6, to: 15 }) // "en baisse"
+    })
+    await user.click(screen.getByRole('button', { name: 'Surligner' }))
+    fireEvent.change(screen.getByLabelText('Couleur de surlignage personnalisée'), { target: { value: '#1e3a8a' } })
+    await waitFor(() => expect(markdown()).toBe('Prix <mark data-color="#1e3a8a">en baisse</mark>'))
+    // dark colour → light text in the editor too
+    expect((root.querySelector('mark') as HTMLElement).getAttribute('style')).toContain('color: #ffffff')
+  })
+
+  it('removes a highlight', async () => {
+    const user = userEvent.setup()
+    const { container } = render(<Harness initial={'Un <mark data-color="#fbcfe8">mot</mark> clé'} />)
+    const root = await editorRoot(container)
+    await waitFor(() => expect(root.querySelector('mark')).not.toBeNull())
+    act(() => {
+      editorOf(root).commands.setTextSelection({ from: 4, to: 7 }) // "mot"
+    })
+    await user.click(screen.getByRole('button', { name: 'Surligner' }))
+    await user.click(screen.getByRole('button', { name: 'Retirer le surlignage' }))
+    await waitFor(() => expect(markdown()).toBe('Un mot clé'))
+    expect(root.querySelector('mark')).toBeNull()
+  })
+
+  it('resizes an image by dragging its handle', async () => {
+    const { container } = render(<Harness initial={`![A](${IMG}/a.webp)`} />)
+    const root = await editorRoot(container)
+    setColumnWidth(root, 680)
+    const handle = await waitFor(() => container.querySelector('[data-resize-handle="right"]') as HTMLElement)
+    // Centred image: it grows on both sides, so 200 px of pointer travel takes 400 px off.
+    fireEvent.pointerDown(handle, { clientX: 600, button: 0, pointerId: 1 })
+    fireEvent.pointerMove(handle, { clientX: 400, pointerId: 1 })
+    // (scoped: the harness's <output> also has the status role)
+    expect(await within(container.querySelector('[data-type="image"]') as HTMLElement).findByRole('status')).toHaveTextContent('280 px')
+    fireEvent.pointerUp(handle, { clientX: 400, pointerId: 1 })
+    await waitFor(() => expect(markdown()).toBe(`![A](${IMG}/a.webp "width:280")`))
+    expect((container.querySelector('[data-type="image"]') as HTMLElement).style.maxWidth).toBe('280px')
+  })
+
+  it('a click on a resize handle without a real drag changes nothing', async () => {
+    const spy = vi.fn()
+    const { container } = render(<Harness initial={`![A](${IMG}/a.webp)`} onChangeSpy={spy} />)
+    const root = await editorRoot(container)
+    setColumnWidth(root, 680)
+    const handle = await waitFor(() => container.querySelector('[data-resize-handle="right"]') as HTMLElement)
+    fireEvent.pointerDown(handle, { clientX: 600, button: 0, pointerId: 1 })
+    fireEvent.pointerMove(handle, { clientX: 597, pointerId: 1 }) // 3 px of jitter (6 px on a centred image)
+    fireEvent.pointerUp(handle, { clientX: 597, pointerId: 1 })
+    await new Promise((r) => setTimeout(r, 50))
+    expect(spy).not.toHaveBeenCalled()
+    expect(markdown()).toBe(`![A](${IMG}/a.webp)`)
+  })
+
+  it('resizes an image from the keyboard', async () => {
+    const { container } = render(<Harness initial={`![A](${IMG}/a.webp "width:400|float:right")`} />)
+    const root = await editorRoot(container)
+    setColumnWidth(root, 680)
+    const handle = await waitFor(() => container.querySelector('[data-resize-handle="left"]') as HTMLElement)
+    expect(handle).toHaveAttribute('role', 'slider')
+    expect(handle).toHaveAttribute('aria-valuenow', '400')
+    fireEvent.keyDown(handle, { key: 'ArrowLeft' })
+    await waitFor(() => expect(markdown()).toBe(`![A](${IMG}/a.webp "width:390|float:right")`))
+    fireEvent.keyDown(handle, { key: 'ArrowRight', shiftKey: true })
+    await waitFor(() => expect(markdown()).toBe(`![A](${IMG}/a.webp "width:440|float:right")`))
+    fireEvent.keyDown(handle, { key: 'Home' })
+    await waitFor(() => expect(markdown()).toBe(`![A](${IMG}/a.webp "width:120|float:right")`))
+  })
+
+  it('a preset clears a dragged width', async () => {
+    const user = userEvent.setup()
+    const { container } = render(<Harness initial={`![A](${IMG}/a.webp "width:300")`} />)
+    await editorRoot(container)
+    const medium = await screen.findByRole('radio', { name: 'M' })
+    expect(medium).toHaveAttribute('aria-checked', 'false')
+    await user.click(medium)
+    await waitFor(() => expect(markdown()).toBe(`![A](${IMG}/a.webp "size:medium")`))
+    expect(screen.getByRole('radio', { name: 'M' })).toHaveAttribute('aria-checked', 'true')
+  })
+
+  it('dragging to the column edge restores full width', async () => {
+    const { container } = render(<Harness initial={`![A](${IMG}/a.webp "width:300|caption:Légende")`} />)
+    const root = await editorRoot(container)
+    setColumnWidth(root, 680)
+    const handle = await waitFor(() => container.querySelector('[data-resize-handle="right"]') as HTMLElement)
+    fireEvent.pointerDown(handle, { clientX: 100, button: 0, pointerId: 1 })
+    fireEvent.pointerMove(handle, { clientX: 900, pointerId: 1 })
+    // (scoped: the harness's <output> also has the status role)
+    expect(await within(container.querySelector('[data-type="image"]') as HTMLElement).findByRole('status')).toHaveTextContent('Pleine largeur')
+    fireEvent.pointerUp(handle, { clientX: 900, pointerId: 1 })
+    await waitFor(() => expect(markdown()).toBe(`![A](${IMG}/a.webp "caption:Légende")`))
   })
 
   it('previews with the public renderer', async () => {

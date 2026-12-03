@@ -8,6 +8,7 @@ import Image from 'next/image'
 import type { Components } from 'react-markdown'
 import type { ComponentType } from 'react'
 import { parseImageMeta, type ImageMeta } from '@/lib/blog/image-meta'
+import { highlightStyle } from '@/lib/blog/highlight'
 import { normalizeGalleryLayout, type GalleryImage } from '@/lib/blog/article-blocks'
 import { articleRemarkPlugins } from '@/lib/blog/markdown-pipeline'
 import { ArticleGallery } from './ArticleGallery'
@@ -16,17 +17,20 @@ import { ArticleEmbed } from './ArticleEmbed'
 // Defense-in-depth XSS sanitization. defaultSchema mirrors GitHub's sanitizer:
 // keeps the markdown-equivalent HTML tags (headings, lists, tables, code,
 // img/a/blockquote, plus title attrs we use for image meta), drops <script>,
-// <iframe>, inline event handlers, and javascript: URLs. The only additions
-// are the two article block elements produced by remarkArticleBlocks; their
+// <iframe>, inline event handlers, and javascript: URLs. The additions are
+// the two article block elements produced by remarkArticleBlocks (their
 // attributes are plain strings, and ArticleEmbed only ever frames URLs that
-// parseEmbedUrl rebuilt for an allowlisted provider.
+// parseEmbedUrl rebuilt for an allowlisted provider) and the editor's text
+// highlight, <mark data-color="#rrggbb">, whose only kept attribute is the
+// colour; the `mark` component below applies it after validating it.
 const sanitizeSchema = {
   ...defaultSchema,
-  tagNames: [...(defaultSchema.tagNames ?? []), 'tm-gallery', 'tm-embed'],
+  tagNames: [...(defaultSchema.tagNames ?? []), 'tm-gallery', 'tm-embed', 'mark'],
   attributes: {
     ...defaultSchema.attributes,
     'tm-gallery': ['layout', 'caption'],
     'tm-embed': ['url', 'caption'],
+    mark: ['dataColor'],
   },
 }
 
@@ -116,24 +120,40 @@ const components: Components = {
   li: ({ children }) => (
     <li className="leading-relaxed">{children}</li>
   ),
+  mark: ({ children, node }: any) => (
+    <mark
+      className="rounded-[3px] px-0.5 [box-decoration-break:clone]"
+      style={highlightStyle(node?.properties?.dataColor)}
+    >
+      {children}
+    </mark>
+  ),
   img: ({ src, alt, title }: any) => {
     if (!src) return null
     const meta = parseImageMeta(title)
     const caption = meta.caption || alt || ''
+    // A width set by resizing caps the image at that many pixels (never wider than the column).
+    const sizeClass = meta.width ? 'w-full' : SIZE_CLASSES[meta.size]
+    const widthStyle = meta.width ? { maxWidth: `${meta.width}px` } : undefined
+    const sizes = meta.width ? `${meta.width}px` : SIZE_ATTR[meta.size]
 
     if (meta.float !== 'none') {
       const floatClass = meta.float === 'left'
         ? 'sm:float-left sm:mr-5 mb-4'
         : 'sm:float-right sm:ml-5 mb-4'
+      // w-full + a max width: a float has no width of its own (its image is absolutely positioned).
       return (
-        <span className={`${floatClass} ${SIZE_CLASSES[meta.size]} block sm:inline-block`}>
+        <span
+          className={`${floatClass} w-full ${meta.width ? '' : SIZE_CLASSES[meta.size]} block sm:inline-block`}
+          style={widthStyle}
+        >
           <span className="relative block w-full aspect-[4/3] rounded-xl overflow-hidden bg-gray-100">
             <Image
               src={src}
               alt={alt || ''}
               fill
               className="object-cover"
-              sizes={SIZE_ATTR[meta.size]}
+              sizes={sizes}
             />
           </span>
           {caption && (
@@ -147,13 +167,16 @@ const components: Components = {
 
     return (
       <span className="block my-6">
-        <span className={`relative block ${SIZE_CLASSES[meta.size]} ${meta.size !== 'full' ? 'mx-auto' : ''} aspect-[4/3] rounded-xl overflow-hidden bg-gray-100`}>
+        <span
+          className={`relative block ${sizeClass} ${meta.width || meta.size !== 'full' ? 'mx-auto' : ''} aspect-[4/3] rounded-xl overflow-hidden bg-gray-100`}
+          style={widthStyle}
+        >
           <Image
             src={src}
             alt={alt || ''}
             fill
             className="object-cover"
-            sizes={SIZE_ATTR[meta.size]}
+            sizes={sizes}
           />
         </span>
         {caption && (
