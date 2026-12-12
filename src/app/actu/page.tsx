@@ -10,6 +10,7 @@ import { CategoryCarousel } from '@/components/actu/CategoryCarousel'
 import { ArticleCard } from '@/components/actu/ArticleCard'
 import { Pagination } from '@/components/actu/Pagination'
 import { CATEGORY_LABELS, CATEGORY_TEXT_COLORS } from '@/lib/blog/categories'
+import { CampaignSlot } from '@/components/campaigns/CampaignSlot'
 
 export const revalidate = 60
 
@@ -131,6 +132,8 @@ export default async function ActuPage({
           {/* Category Carousel */}
           <CategoryCarousel activeCategory={category} />
         </div>
+
+        <CampaignSlot placement="actu-leaderboard" className="mb-8" />
 
         {/* Featured Article — page 1, no category filter */}
         {featured && (

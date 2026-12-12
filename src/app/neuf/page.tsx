@@ -8,6 +8,7 @@ import { SlidersHorizontal } from 'lucide-react'
 import { Breadcrumbs } from '@/components/seo/Breadcrumbs'
 import { resolveOriginDbValue, ORIGIN_LABELS, isOriginExcludedModel } from '@/lib/vehicles/origin-filter'
 import { AUTOMATIC_TRANSMISSIONS } from '@/lib/vehicles/display-labels'
+import { CampaignSlot } from '@/components/campaigns/CampaignSlot'
 
 export const revalidate = 60
 
@@ -259,6 +260,8 @@ export default async function NewVehiclesPage({
             Comparez les versions et trouvez l&apos;offre qui correspond à vos besoins et à votre budget.
           </p>
         </div>
+
+        <CampaignSlot placement="neuf-leaderboard" className="mb-8" />
 
         <div className="lg:hidden mb-4">
           <details className="bg-white rounded-xl border border-gray-200 overflow-hidden">

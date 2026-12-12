@@ -15,6 +15,8 @@ import {
   CATEGORY_LABELS,
   CATEGORY_PILL_COLORS as CATEGORY_COLORS,
 } from '@/lib/blog/categories'
+import { CampaignSlot } from '@/components/campaigns/CampaignSlot'
+import { isPlacementLive } from '@/lib/campaigns/select'
 
 export const revalidate = 30
 
@@ -96,6 +98,9 @@ export default async function ArticleDetailPage({ params }: PageProps) {
   const categoryLabel = CATEGORY_LABELS[post.category] || post.category
   const categoryColor = CATEGORY_COLORS[post.category] || 'bg-gray-500 text-white'
   const viewsLabel = formatViewsLabel(post.views)
+  // While a campaign runs, its half-page banner is the sticky sidebar element
+  // and the related list sits above it.
+  const sidebarCampaign = isPlacementLive('article-sidebar')
 
   return (
     <div className="min-h-screen bg-background">
@@ -228,6 +233,9 @@ export default async function ArticleDetailPage({ params }: PageProps) {
             {/* Markdown Body */}
             <MarkdownRenderer content={post.content} />
 
+            {/* Mobile / tablet banner — the sidebar one takes over from lg */}
+            <CampaignSlot placement="article-inline" className="mt-8" />
+
             {/* Tags — normalized so a pasted "#A#B#C" chunk renders as separate,
                 wrappable pills; each links to its tag archive. */}
             {normalizeTags(post.tags).length > 0 && (
@@ -262,29 +270,37 @@ export default async function ArticleDetailPage({ params }: PageProps) {
             </div>
           </article>
 
-          {/* Sidebar — hidden on mobile, sticky on desktop */}
-          {related.length > 0 && (
-            <aside className="mt-10 lg:mt-0 lg:pr-4">
-              <div className="sticky top-[90px] bg-white rounded-2xl p-6 shadow-[0_4px_20px_rgba(0,0,0,0.08)] border border-secondary/[0.08]">
-                <h2 className="text-[15px] font-bold text-primary pb-3 border-b-2 border-secondary inline-block mb-5">
-                  Articles similaires
-                </h2>
-                <div>
-                  {related.map((r, idx) => (
-                    <RelatedCard
-                      key={r.id}
-                      post={r}
-                      isLast={idx === related.length - 1}
-                    />
-                  ))}
+          {/* Sidebar — below the article on mobile, sticky on desktop */}
+          {(related.length > 0 || sidebarCampaign) && (
+            <aside className={`${related.length > 0 ? 'mt-10' : ''} lg:mt-0 lg:pr-4`}>
+              {related.length > 0 && (
+                <div className={`${sidebarCampaign ? '' : 'sticky top-[90px] '}bg-white rounded-2xl p-6 shadow-[0_4px_20px_rgba(0,0,0,0.08)] border border-secondary/[0.08]`}>
+                  <h2 className="text-[15px] font-bold text-primary pb-3 border-b-2 border-secondary inline-block mb-5">
+                    Articles similaires
+                  </h2>
+                  <div>
+                    {related.map((r, idx) => (
+                      <RelatedCard
+                        key={r.id}
+                        post={r}
+                        isLast={idx === related.length - 1}
+                      />
+                    ))}
+                  </div>
+                  <Link
+                    href="/actu"
+                    className="mt-4 block text-center text-secondary font-bold text-[13px] py-2.5 bg-secondary/[0.04] rounded-xl hover:bg-secondary/[0.08] transition-colors"
+                  >
+                    Voir tous les articles &rarr;
+                  </Link>
                 </div>
-                <Link
-                  href="/actu"
-                  className="mt-4 block text-center text-secondary font-bold text-[13px] py-2.5 bg-secondary/[0.04] rounded-xl hover:bg-secondary/[0.08] transition-colors"
-                >
-                  Voir tous les articles &rarr;
-                </Link>
-              </div>
+              )}
+              {sidebarCampaign && (
+                <CampaignSlot
+                  placement="article-sidebar"
+                  className={`sticky top-[90px] ${related.length > 0 ? 'mt-6' : ''}`}
+                />
+              )}
             </aside>
           )}
         </div>
