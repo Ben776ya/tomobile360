@@ -15,7 +15,8 @@ import {
   ExternalLink,
   Heart,
   FileText,
-  Mail
+  Mail,
+  Megaphone
 } from 'lucide-react'
 import type { StaffRole } from '@/lib/auth/check-admin'
 
@@ -37,6 +38,7 @@ const menuItems: {
   { href: '/admin/users', icon: Users, label: 'Utilisateurs', roles: ['admin'] },
   { href: '/admin/messages', icon: Mail, label: 'Messages', roles: ['admin'] },
   { href: '/admin/promotions', icon: TrendingUp, label: 'Promotions', roles: ['admin'] },
+  { href: '/admin/campagnes', icon: Megaphone, label: 'Campagnes', roles: ['admin'] },
   { href: '/admin/import-cars', icon: Upload, label: 'Importer véhicules', roles: ['admin'] },
   { href: '/admin/sync-videos', icon: Video, label: 'Sync vidéos', roles: ['admin'] },
   { href: '/admin/narsa-videos', icon: Shield, label: 'Vidéos NARSA', roles: ['admin'] },
