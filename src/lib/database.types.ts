@@ -380,6 +380,40 @@ export type Database = {
         }
         Relationships: []
       }
+      campaign_stats_daily: {
+        // Hand-added with migrations/campaign-stats.sql (not yet generated from the DB).
+        Row: {
+          campaign_id: string
+          day: string
+          placement: string
+          creative_id: string
+          impressions: number
+          viewable: number
+          clicks: number
+          updated_at: string
+        }
+        Insert: {
+          campaign_id: string
+          day: string
+          placement: string
+          creative_id: string
+          impressions?: number
+          viewable?: number
+          clicks?: number
+          updated_at?: string
+        }
+        Update: {
+          campaign_id?: string
+          day?: string
+          placement?: string
+          creative_id?: string
+          impressions?: number
+          viewable?: number
+          clicks?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       comparisons: {
         Row: {
           created_at: string | null
@@ -1353,6 +1387,17 @@ export type Database = {
         Returns: undefined
       }
       increment_video_views: { Args: { video_id: string }; Returns: undefined }
+      // Hand-added with migrations/campaign-stats.sql (service role only).
+      record_campaign_event: {
+        Args: {
+          p_campaign: string
+          p_day: string
+          p_placement: string
+          p_creative: string
+          p_kind: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never
