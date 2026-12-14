@@ -60,6 +60,7 @@ export const ICAUR_LANCEMENT_DEC2026: Campaign = {
   placements: [
     'home-billboard',
     'neuf-leaderboard',
+    'neuf-skyscraper',
     'actu-leaderboard',
     'article-sidebar',
     'article-inline',

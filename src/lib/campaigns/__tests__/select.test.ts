@@ -16,6 +16,7 @@ describe('slot selection', () => {
       //                  desktop 1440   tablet 820   mobile 390
       'home-billboard': ['970x250', '728x90', '300x250'],
       'neuf-leaderboard': ['728x90', '728x90', null],
+      'neuf-skyscraper': ['160x600', null, null],
       'actu-leaderboard': ['728x90', '728x90', null],
       'article-sidebar': ['300x600', null, null],
       'article-inline': [null, '300x250', '300x250'],

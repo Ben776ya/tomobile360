@@ -9,6 +9,7 @@ import { Breadcrumbs } from '@/components/seo/Breadcrumbs'
 import { resolveOriginDbValue, ORIGIN_LABELS, isOriginExcludedModel } from '@/lib/vehicles/origin-filter'
 import { AUTOMATIC_TRANSMISSIONS } from '@/lib/vehicles/display-labels'
 import { CampaignSlot } from '@/components/campaigns/CampaignSlot'
+import { isPlacementLive } from '@/lib/campaigns/select'
 
 export const revalidate = 60
 
@@ -42,6 +43,7 @@ export default async function NewVehiclesPage({
   searchParams: SearchParams
 }) {
   const supabase = await createClient()
+  const skyscraperLive = isPlacementLive('neuf-skyscraper')
 
   // Parse filters
   const brand = searchParams.brand
@@ -289,11 +291,19 @@ export default async function NewVehiclesPage({
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
           {/* Filters Sidebar */}
           <aside className="hidden lg:block lg:col-span-1">
+            {/* While a campaign runs, its skyscraper is the sticky element of the column (the
+                filter panel, as tall as the screen, would otherwise cover it). */}
             <VehicleFilters
               brands={brands || []}
               models={allModels || []}
               categories={uniqueCategories}
+              sticky={!skyscraperLive}
             />
+            {skyscraperLive && (
+              <div className="sticky top-20 mt-6">
+                <CampaignSlot placement="neuf-skyscraper" />
+              </div>
+            )}
           </aside>
 
           {/* Results */}

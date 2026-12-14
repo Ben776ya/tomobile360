@@ -26,6 +26,7 @@ export interface Creative {
 export const PLACEMENT_IDS = [
   'home-billboard',
   'neuf-leaderboard',
+  'neuf-skyscraper',
   'actu-leaderboard',
   'article-sidebar',
   'article-inline',

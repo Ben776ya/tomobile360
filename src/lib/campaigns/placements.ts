@@ -39,6 +39,16 @@ export const PLACEMENTS: Record<PlacementId, Placement> = {
       { minWidth: 0, format: null },
     ],
   },
+  // The catalogue's filter column is 224–280 px wide from lg: the skyscraper's natural home.
+  'neuf-skyscraper': {
+    id: 'neuf-skyscraper',
+    label: 'Voitures neuves — skyscraper (colonne des filtres)',
+    where: 'Catalogue des voitures neuves (/neuf), colonne de gauche sous les filtres, accompagne la lecture de la liste (ordinateur)',
+    rules: [
+      { minWidth: 1024, format: '160x600' },
+      { minWidth: 0, format: null },
+    ],
+  },
   'actu-leaderboard': {
     id: 'actu-leaderboard',
     label: 'Actualités — leaderboard',
