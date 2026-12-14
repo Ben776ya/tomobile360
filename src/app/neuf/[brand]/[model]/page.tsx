@@ -34,6 +34,7 @@ import { TestDriveDialog } from '@/components/shared/TestDriveDialog'
 import { TrackedLink } from '@/components/analytics/TrackedLink'
 import type { Variant } from '@/lib/types'
 import { BUSINESS_INFO } from '@/lib/business-info'
+import { CampaignSlot } from '@/components/campaigns/CampaignSlot'
 
 // Shape of a row from the `models` table joined with `brands`. Supabase's
 // PostgREST may surface the join as a single object OR a single-element array
@@ -541,6 +542,9 @@ export default async function ModelDetailPage({ params, searchParams }: PageProp
                   </div>
                 )}
               </div>
+
+              {/* Advertiser banner — renders only while a campaign runs here */}
+              <CampaignSlot placement="model-sidebar" />
 
               {/* Brand blurb — same description shown when browsing by marque */}
               {(brand.description || brand.origin) && (

@@ -19,12 +19,15 @@ interface VehicleFiltersProps {
   brands: Array<{ id: string; name: string }>
   models: Array<{ id: string; brand_id: string | null; name: string; category: string | null }>
   categories: Array<string | null>
+  /** Desktop panel follows the reader down the list (default). Off while a campaign's skyscraper does instead. */
+  sticky?: boolean
 }
 
 export function VehicleFilters({
   brands,
   models,
   categories,
+  sticky = true,
 }: VehicleFiltersProps) {
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -124,7 +127,7 @@ export function VehicleFilters({
   const selectClass = 'w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-700 focus:border-secondary focus:ring-1 focus:ring-secondary/20 outline-none transition-all duration-200'
 
   return (
-    <div className="bg-white rounded-xl border-0 lg:border border-gray-200 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] overflow-hidden flex flex-col">
+    <div className={`bg-white rounded-xl border-0 lg:border border-gray-200 ${sticky ? 'lg:sticky lg:top-20 ' : ''}lg:max-h-[calc(100vh-6rem)] overflow-hidden flex flex-col`}>
       {/* Header - Fixed */}
       <div className="flex items-center justify-between p-6 pb-4 border-b border-gray-200 flex-shrink-0">
         <div className="flex items-center gap-2">

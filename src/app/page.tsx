@@ -21,6 +21,7 @@ import { UsedListingCard } from '@/components/vehicles/UsedListingCard'
 import { ServicesSection } from '@/components/home/ServicesSection'
 import { PromoBanner } from '@/components/home/PromoBanner'
 import { MobileCarousel } from '@/components/shared/MobileCarousel'
+import { CampaignSlot } from '@/components/campaigns/CampaignSlot'
 
 // Below-the-fold client components — code-split via dynamic import so their
 // JS chunks aren't blocking initial hydration. SSR stays on so the markup
@@ -176,6 +177,9 @@ export default async function HomePage() {
           />
         </div>
       </div>
+
+      {/* Advertiser billboard — renders only while a campaign runs here */}
+      <CampaignSlot placement="home-billboard" className="container mx-auto px-4 py-6 md:py-8" />
 
       {/* 4. OCCASION Services Section */}
       <OccasionServicesSection />
