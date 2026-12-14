@@ -20,6 +20,17 @@ export interface Placement {
 }
 
 export const PLACEMENTS: Record<PlacementId, Placement> = {
+  // A slide of the home hero's slider (HeroSlider), not a CampaignSlot. Shown at
+  // every width, but counted only from lg: below, the search panel covers the slider.
+  'home-hero': {
+    id: 'home-hero',
+    label: "Page d'accueil — slider (hero)",
+    where: "Page d'accueil, première diapositive du slider en tête de page (comptée sur ordinateur, où le slider est visible à côté du moteur de recherche)",
+    rules: [
+      { minWidth: 1024, format: '1456x720' },
+      { minWidth: 0, format: null },
+    ],
+  },
   'home-billboard': {
     id: 'home-billboard',
     label: "Page d'accueil — billboard",

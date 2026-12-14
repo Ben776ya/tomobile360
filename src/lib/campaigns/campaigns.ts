@@ -12,6 +12,7 @@ const FILE_CODES: Record<CreativeFormat, string> = {
   '300x600': 'hp', // half page
   '300x250': 'mr', // medium rectangle
   '160x600': 'sk', // skyscraper
+  '1456x720': 'hs', // hero slide
 }
 
 function creativesFor(
@@ -56,8 +57,13 @@ export const ICAUR_LANCEMENT_DEC2026: Campaign = {
     'https://icaur.ma/?utm_source=tomobile360&utm_medium=display&utm_campaign=icaur_lancement_dec2026',
   altText: 'iCAUR — Classic never fades. Découvrez la gamme iCAUR sur icaur.ma',
   versions: ['03T', 'V27'],
-  creatives: creativesFor('icaur', ['03T', 'V27'], ['970x250', '728x90', '300x600', '300x250', '160x600']),
+  creatives: [
+    ...creativesFor('icaur', ['03T', 'V27'], ['970x250', '728x90', '300x600', '300x250', '160x600']),
+    // Hero slide, delivered on 14/12 for the V27 only (WebP, as the slider's photos).
+    ...creativesFor('icaur', ['V27'], ['1456x720'], 'webp'),
+  ],
   placements: [
+    'home-hero',
     'home-billboard',
     'neuf-leaderboard',
     'neuf-skyscraper',

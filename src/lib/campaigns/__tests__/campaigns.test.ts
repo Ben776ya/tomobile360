@@ -23,7 +23,9 @@ describe.each(CAMPAIGNS.map((c) => [c.id, c] as const))('campaign %s', (_id, cam
     const ids = campaign.creatives.map((c) => c.id)
     expect(new Set(ids).size).toBe(ids.length)
     for (const c of campaign.creatives) expect(CREATIVE_FORMATS).toContain(c.format)
-    const formats = new Set(campaign.creatives.map((c) => c.format))
+    // The hero slide visual was delivered for the V27 only; every IAB format exists in both versions.
+    expect(campaign.creatives.filter((c) => c.format === '1456x720').map((c) => c.id)).toEqual(['V27-1456x720'])
+    const formats = new Set(campaign.creatives.map((c) => c.format).filter((f) => f !== '1456x720'))
     for (const v of campaign.versions) {
       for (const f of Array.from(formats)) {
         expect(campaign.creatives.some((c) => c.version === v && c.format === f), `${v} ${f}`).toBe(true)

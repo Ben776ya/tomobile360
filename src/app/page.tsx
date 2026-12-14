@@ -22,6 +22,7 @@ import { ServicesSection } from '@/components/home/ServicesSection'
 import { PromoBanner } from '@/components/home/PromoBanner'
 import { MobileCarousel } from '@/components/shared/MobileCarousel'
 import { CampaignSlot } from '@/components/campaigns/CampaignSlot'
+import { getLiveSlot } from '@/lib/campaigns/select'
 
 // Below-the-fold client components — code-split via dynamic import so their
 // JS chunks aren't blocking initial hydration. SSR stays on so the markup
@@ -146,7 +147,7 @@ export default async function HomePage() {
     <div className="min-h-screen bg-background">
       <h1 className="sr-only">Tomobile 360 — Guide d&apos;Achat Automobile au Maroc</h1>
       {/* 1. Hero Section with Search Form */}
-      <HeroSection brands={brands || []} models={models || []} />
+      <HeroSection brands={brands || []} models={models || []} campaign={getLiveSlot('home-hero')} />
 
       {/* 2 + 3. Joined band on subtle charcoal tint: feature carousel + brand
           carousel on the left, Instagram reels panel on the right spanning
