@@ -36,7 +36,7 @@ export const PLACEMENTS: Record<PlacementId, Placement> = {
     where: 'Catalogue des voitures neuves (/neuf), au-dessus de la liste',
     rules: [
       { minWidth: 768, format: '728x90' },
-      { minWidth: 0, format: null },
+      { minWidth: 0, format: '300x250' },
     ],
   },
   // The catalogue's filter column is 224–280 px wide from lg: the skyscraper's natural home.
@@ -55,7 +55,7 @@ export const PLACEMENTS: Record<PlacementId, Placement> = {
     where: 'Liste des actualités (/actu), sous l’en-tête',
     rules: [
       { minWidth: 768, format: '728x90' },
-      { minWidth: 0, format: null },
+      { minWidth: 0, format: '300x250' },
     ],
   },
   'article-sidebar': {

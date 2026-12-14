@@ -15,9 +15,9 @@ describe('slot selection', () => {
     const expected: Record<PlacementId, [string | null, string | null, string | null]> = {
       //                  desktop 1440   tablet 820   mobile 390
       'home-billboard': ['970x250', '728x90', '300x250'],
-      'neuf-leaderboard': ['728x90', '728x90', null],
+      'neuf-leaderboard': ['728x90', '728x90', '300x250'],
       'neuf-skyscraper': ['160x600', null, null],
-      'actu-leaderboard': ['728x90', '728x90', null],
+      'actu-leaderboard': ['728x90', '728x90', '300x250'],
       'article-sidebar': ['300x600', null, null],
       'article-inline': [null, '300x250', '300x250'],
       'model-sidebar': ['300x250', '300x250', '300x250'],
@@ -61,7 +61,7 @@ describe('slot selection', () => {
     const only300 = { ...icaur, creatives: icaur.creatives.filter((c) => c.format === '300x250') }
     const slot = getLiveSlot('home-billboard', DURING, [only300])!
     expect(slot.rules.map((r) => r.format)).toEqual([null, null, '300x250'])
-    expect(getLiveSlot('neuf-leaderboard', DURING, [only300])).toBeNull()
+    expect(getLiveSlot('article-sidebar', DURING, [only300])).toBeNull()
   })
 
   it('reserves the exact box per breakpoint and hides the slot where it shows nothing', () => {
