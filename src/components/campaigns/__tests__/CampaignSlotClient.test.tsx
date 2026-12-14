@@ -135,7 +135,7 @@ describe('CampaignSlotClient', () => {
 
   it('shows nothing and counts nothing where the placement is hidden', () => {
     viewportWidth = 390
-    const { img } = mount('neuf-leaderboard')
+    const { img } = mount('article-sidebar')
     expect(img()).toBeNull()
     expect(sent).toEqual([])
   })
