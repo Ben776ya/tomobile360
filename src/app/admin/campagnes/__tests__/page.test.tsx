@@ -29,16 +29,16 @@ describe('/admin/campagnes', () => {
   it('shows the campaign, its status, totals and the export link', async () => {
     readCampaignStats.mockResolvedValue({
       data: [
-        { campaign_id: 'icaur-lancement-dec2026', day: '2026-12-12', placement: 'home-billboard', creative_id: '03T-970x250', impressions: 12000, viewable: 8000, clicks: 36 },
-        { campaign_id: 'icaur-lancement-dec2026', day: '2026-12-13', placement: 'model-sidebar', creative_id: 'V27-300x250', impressions: 3000, viewable: 2100, clicks: 9 },
+        { campaign_id: 'icaur-lancement-dec2026', day: '2026-12-14', placement: 'home-billboard', creative_id: '03T-970x250', impressions: 12000, viewable: 8000, clicks: 36 },
+        { campaign_id: 'icaur-lancement-dec2026', day: '2026-12-15', placement: 'model-sidebar', creative_id: 'V27-300x250', impressions: 3000, viewable: 2100, clicks: 9 },
       ],
       error: null,
     })
     const out = await html()
     expect(out).toContain('Lancement iCAUR')
-    expect(out).toContain('En cours · jour 9/30')
+    expect(out).toContain('En cours · jour 7/30')
     expect(out).toContain('PO05832')
-    expect(out).toContain('Du 12/12/2026 au 10/01/2027 inclus (30 jours)')
+    expect(out).toContain('Du 14/12/2026 au 12/01/2027 inclus (30 jours)')
     expect(out).toContain('/api/admin/campagnes/icaur-lancement-dec2026/export')
     expect(out).toContain('15 000') // impressions, fr-FR grouping
     expect(out).toContain('0,30 %') // CTR 45 / 15 000

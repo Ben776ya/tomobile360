@@ -50,7 +50,7 @@ export const ICAUR_LANCEMENT_DEC2026: Campaign = {
   agency: 'Mediamatic',
   orderRef: 'PO05832',
   enabled: true,
-  startsAt: '2026-12-12T00:00:00+01:00',
+  startsAt: '2026-12-14T00:00:00+01:00',
   durationDays: 30,
   clickUrl:
     'https://icaur.ma/?utm_source=tomobile360&utm_medium=display&utm_campaign=icaur_lancement_dec2026',
