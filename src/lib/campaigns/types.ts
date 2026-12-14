@@ -7,8 +7,11 @@
  * live campaign's banner for that placement or nothing at all.
  */
 
-/** IAB formats, named "<width>x<height>" as agencies deliver them. */
-export const CREATIVE_FORMATS = ['970x250', '728x90', '300x600', '300x250', '160x600'] as const
+/**
+ * Formats, named "<width>x<height>" as agencies deliver them: the IAB banners,
+ * plus 1456x720, a slide of the home page's hero slider (same size as its photos).
+ */
+export const CREATIVE_FORMATS = ['970x250', '728x90', '300x600', '300x250', '160x600', '1456x720'] as const
 export type CreativeFormat = (typeof CREATIVE_FORMATS)[number]
 
 export interface Creative {
@@ -24,6 +27,7 @@ export interface Creative {
 }
 
 export const PLACEMENT_IDS = [
+  'home-hero',
   'home-billboard',
   'neuf-leaderboard',
   'neuf-skyscraper',

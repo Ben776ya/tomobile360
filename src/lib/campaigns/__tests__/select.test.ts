@@ -14,6 +14,7 @@ describe('slot selection', () => {
   it('picks the format for each breakpoint', () => {
     const expected: Record<PlacementId, [string | null, string | null, string | null]> = {
       //                  desktop 1440   tablet 820   mobile 390
+      'home-hero': ['1456x720', null, null],
       'home-billboard': ['970x250', '728x90', '300x250'],
       'neuf-leaderboard': ['728x90', '728x90', '300x250'],
       'neuf-skyscraper': ['160x600', null, null],

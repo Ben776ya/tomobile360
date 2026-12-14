@@ -7,6 +7,7 @@ import { createClient } from '@/lib/supabase/client'
 import { formatPrice } from '@/lib/utils'
 import { HeroSlider, type HeroSlide } from '@/components/home/HeroSlider'
 import { PRICE_RANGES } from '@/components/vehicles/VehicleFilters'
+import type { LiveSlot } from '@/lib/campaigns/select'
 
 // Hero background slideshow. Images live in public/hero/ (WebP, ~2:1). See HeroSlider.tsx.
 const HERO_IMAGES: HeroSlide[] = [
@@ -19,6 +20,8 @@ const HERO_IMAGES: HeroSlide[] = [
 interface HeroSectionProps {
   brands: Array<{ id: string; name: string }>
   models?: Array<{ id: string; name: string; brand_id: string | null }>
+  /** Live campaign on the `home-hero` placement: its visual becomes the slider's first slide. */
+  campaign?: LiveSlot | null
 }
 
 // Same brackets as the catalogue's "Gamme de prix" filter.
@@ -96,7 +99,7 @@ const selectStyle = {
   paddingRight: '2rem',
 }
 
-export function HeroSection({ brands }: HeroSectionProps) {
+export function HeroSection({ brands, campaign = null }: HeroSectionProps) {
   const router = useRouter()
   const [selectedType, setSelectedType] = useState('')
   const [selectedBrand, setSelectedBrand] = useState('')
@@ -170,7 +173,7 @@ export function HeroSection({ brands }: HeroSectionProps) {
     <section className="relative min-h-[55vh] sm:min-h-[60vh] flex items-center overflow-hidden">
 
       {/* Hero background slideshow */}
-      <HeroSlider images={HERO_IMAGES} />
+      <HeroSlider images={HERO_IMAGES} campaign={campaign} />
 
       {/* Dark blue gradient overlay — solid at left edge, fades quickly */}
       <div className="absolute inset-0 z-[1] bg-gradient-to-r from-[#010920] via-[#010920] via-[3%] to-transparent to-[15%] pointer-events-none" />
