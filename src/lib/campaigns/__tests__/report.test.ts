@@ -76,6 +76,23 @@ describe('campaign report', () => {
     ])
   })
 
+  it('tells the two V27 hero slides apart, while still adding them up as V27 and 1456x720', () => {
+    const hero = [
+      row('2026-12-16', 'home-hero', 'V27-desert-1456x720', 800, 500, 4),
+      row('2026-12-16', 'home-hero', 'V27-1456x720', 700, 450, 3),
+    ]
+    expect(buildCsv(icaur, hero).split('\r\n').slice(1, 3)).toEqual([
+      "16/12/2026;Page d'accueil — slider (hero);V27;1456x720;700;450;64,29;3;0,43",
+      "16/12/2026;Page d'accueil — slider (hero);V27;1456x720 (désert);800;500;62,50;4;0,50",
+    ])
+    expect(groupRows(icaur, hero, 'creative').map((g) => [g.label, g.impressions])).toEqual([
+      ['V27 · 1456x720', 700],
+      ['V27 · 1456x720 (désert)', 800],
+    ])
+    expect(groupRows(icaur, hero, 'version').map((g) => [g.key, g.impressions])).toEqual([['V27', 1500]])
+    expect(groupRows(icaur, hero, 'format').map((g) => [g.key, g.impressions])).toEqual([['1456x720', 1500]])
+  })
+
   it('quotes fields that contain the separator', () => {
     const csv = buildCsv(icaur, [row('2026-12-12', 'emplacement;inconnu', 'X-1x1', 1, 0, 0)])
     expect(csv.split('\r\n')[1]).toBe('12/12/2026;"emplacement;inconnu";X;1x1;1;0;0,00;0;0,00')

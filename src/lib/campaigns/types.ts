@@ -19,6 +19,11 @@ export interface Creative {
   id: string
   /** Advertiser's version of the visual (iCAUR: "03T" or "V27"). */
   version: string
+  /**
+   * Names a second visual of the same version and format (iCAUR: the V27 hero
+   * slide in the desert), so the report can tell the two apart.
+   */
+  variant?: string
   format: CreativeFormat
   /** Public path of the file, served byte-for-byte as delivered. */
   src: string
