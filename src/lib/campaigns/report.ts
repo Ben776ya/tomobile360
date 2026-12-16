@@ -49,13 +49,14 @@ export function placementLabel(id: string): string {
   return (PLACEMENTS as Record<string, { label: string } | undefined>)[id]?.label ?? id
 }
 
-function creativeParts(campaign: Campaign, creativeId: string): { version: string; format: string } {
+/** `formatLabel` also names the variant, e.g. "1456x720 (désert)", so no two creatives read alike. */
+function creativeParts(campaign: Campaign, creativeId: string): { version: string; format: string; formatLabel: string } {
   const c = campaign.creatives.find((x) => x.id === creativeId)
-  if (c) return { version: c.version, format: c.format }
+  if (c) return { version: c.version, format: c.format, formatLabel: c.variant ? `${c.format} (${c.variant})` : c.format }
   const dash = creativeId.lastIndexOf('-')
   return dash > 0
-    ? { version: creativeId.slice(0, dash), format: creativeId.slice(dash + 1) }
-    : { version: creativeId, format: '' }
+    ? { version: creativeId.slice(0, dash), format: creativeId.slice(dash + 1), formatLabel: creativeId.slice(dash + 1) }
+    : { version: creativeId, format: '', formatLabel: '' }
 }
 
 function placementRank(id: string): number {
@@ -82,7 +83,7 @@ export function groupRows(campaign: Campaign, rows: readonly StatRow[], by: Grou
     const label =
       by === 'day' ? formatFrDate(r.day)
       : by === 'placement' ? placementLabel(r.placement)
-      : by === 'creative' ? `${parts.version} · ${parts.format}`
+      : by === 'creative' ? `${parts.version} · ${parts.formatLabel}`
       : key
     const g = map.get(key) ?? { key, label, impressions: 0, viewable: 0, clicks: 0 }
     g.impressions += Number(r.impressions) || 0
@@ -146,7 +147,7 @@ export function buildCsv(campaign: Campaign, rows: readonly StatRow[]): string {
         formatFrDate(r.day),
         placementLabel(r.placement),
         parts.version,
-        parts.format,
+        parts.formatLabel,
         r.impressions,
         r.viewable,
         pct(viewRate(r)),

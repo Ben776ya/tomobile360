@@ -59,7 +59,17 @@ export const ICAUR_LANCEMENT_DEC2026: Campaign = {
   versions: ['03T', 'V27'],
   creatives: [
     ...creativesFor('icaur', ['03T', 'V27'], ['970x250', '728x90', '300x600', '300x250', '160x600']),
-    // Hero slide, delivered on 14/12 for the V27 only (WebP, as the slider's photos).
+    // Hero slides, V27 only (WebP, as the slider's photos), in slider order: the
+    // desert visual (16/12) first, then the one delivered on 14/12.
+    {
+      id: 'V27-desert-1456x720',
+      version: 'V27',
+      variant: 'désert',
+      format: '1456x720',
+      src: '/partenaires/icaur/v27-desert-hs.webp',
+      width: 1456,
+      height: 720,
+    },
     ...creativesFor('icaur', ['V27'], ['1456x720'], 'webp'),
   ],
   placements: [
